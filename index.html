@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Soulspring</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #E85D26;
+    --orange-light: #F5835A;
+    --orange-bg: #FFF3EE;
+    --sage: #5C7A6E;
+    --sage-light: #A8C5B8;
+    --sage-bg: #EEF4F1;
+    --cream: #FAF7F4;
+    --dark: #1C1C1E;
+    --mid: #6B6B6B;
+    --light: #B0B0B0;
+    --white: #FFFFFF;
+    --card-bg: #FFFFFF;
+    --border: #EAEAEA;
+    --font-display: 'DM Serif Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--font-body);
+    background: #E8E0D8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  /* PHONE SHELL */
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--cream);
+    border-radius: 48px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.2) inset;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+  .screen.active { display: flex; }
+
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* STATUS BAR */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--dark);
+    flex-shrink: 0;
+  }
+
+  /* NAV BAR */
+  .nav-bar {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 10px 0 20px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 12px;
+    transition: all 0.2s;
+  }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-item span {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .nav-item.active span { color: var(--orange); }
+  .nav-item.active svg path, .nav-item.active svg circle, .nav-item.active svg rect { stroke: var(--orange); }
+  .nav-dot {
+    width: 4px; height: 4px;
+    background: var(--orange);
+    border-radius: 50%;
+    margin-top: 2px;
+    opacity: 0;
+  }
+  .nav-item.active .nav-dot { opacity: 1; }
+
+  /* HEADER */
+  .app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 24px 16px;
+    flex-shrink: 0;
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--dark);
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--orange);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-bell {
+    width: 28px; height: 28px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .bell-dot {
+    width: 7px; height: 7px;
+    background: var(--orange);
+    border-radius: 50%;
+    position: absolute;
+    top: 2px; right: 2px;
+    border: 1px solid var(--cream);
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin: 0 20px 16px;
+  }
+  .card-inner { padding: 16px; }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: var(--orange);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 16px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary:active { transform: scale(0.97); opacity: 0.9; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--dark);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 14px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s;
+  }
+  .btn-secondary:active { background: var(--border); }
+
+  /* CHIPS / FILTERS */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--mid);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .chip.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: white;
+  }
+
+  /* ============ LOGIN SCREEN ============ */
+  #screen-login {
+    background: var(--cream);
+    justify-content: center;
+  }
+  .login-logo-area {
+    text-align: center;
+    padding: 40px 24px 32px;
+  }
+  .login-logo-icon {
+    width: 72px; height: 72px;
+    background: var(--orange);
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 24px rgba(232,93,38,0.35);
+  }
+  .login-logo-area h1 {
+    font-family: var(--font-display);
+    font-size: 32px;
+    color: var(--dark);
+  }
+  .login-logo-area p {
+    font-size: 15px;
+    color: var(--mid);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+  .login-form-card {
+    background: var(--white);
+    border-radius: 28px;
+    margin: 0 20px;
+    padding: 28px 24px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+  }
+  .form-group { margin-bottom: 20px; }
+  .form-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 8px;
+  }
+  .form-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .form-forgot { font-size: 13px; font-weight: 600; color: var(--orange); cursor: pointer; }
+  .form-input-wrap {
+    position: relative;
+  }
+  .form-input {
+    width: 100%;
+    background: var(--orange-bg);
+    border: none;
+    border-radius: 14px;
+    padding: 14px 44px 14px 16px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--dark);
+    outline: none;
+  }
+  .form-input::placeholder { color: var(--light); }
+  .form-input-icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--light);
+  }
+  .divider-or {
+    display: flex; align-items: center; gap: 12px;
+    margin: 20px 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--light);
+  }
+  .divider-or::before, .divider-or::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .social-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .login-footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 14px;
+    color: var(--mid);
+  }
+  .login-footer a { color: var(--orange); font-weight: 600; cursor: pointer; text-decoration: none; }
+
+  /* ============ HOME SCREEN ============ */
+  .home-hero {
+    background: linear-gradient(135deg, var(--orange) 0%, #D44A15 100%);
+    margin: 0 20px 20px;
+    border-radius: 24px;
+    padding: 24px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 140px; height: 140px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+  }
+  .home-hero::after {
+    content: '';
+    position: absolute;
+    bottom: -50px; left: 40px;
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50%;
+  }
+  .hero-greeting { font-size: 14px; opacity: 0.85; font-weight: 500; margin-bottom: 4px; }
+  .hero-name { font-family: var(--font-display); font-size: 26px; margin-bottom: 20px; }
+  .hero-ring-wrap {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+  }
+  .ring-container {
+    position: relative;
+    width: 80px; height: 80px;
+  }
+  .ring-container svg { transform: rotate(-90deg); }
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-pct { font-size: 18px; font-weight: 700; }
+  .ring-sub { font-size: 9px; opacity: 0.75; letter-spacing: 1px; text-transform: uppercase; }
+  .hero-stats { flex: 1; }
+  .hero-stat { display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center; }
+  .hero-stat:last-child { margin-bottom: 0; }
+  .stat-dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; display: inline-block; }
+  .stat-name { font-size: 13px; opacity: 0.9; display: flex; align-items: center; }
+  .stat-val { font-size: 13px; font-weight: 600; opacity: 0.95; }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px 12px;
+  }
+  .section-title { font-size: 17px; font-weight: 700; color: var(--dark); }
+  .section-link { font-size: 13px; font-weight: 600; color: var(--orange); cursor: pointer; }
+
+  .reminders-scroll {
+    display: flex;
+    gap: 12px;
+    padding: 0 20px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .reminders-scroll::-webkit-scrollbar { display: none; }
+  .reminder-card {
+    background: var(--sage-bg);
+    border-radius: 18px;
+    padding: 16px;
+    min-width: 160px;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .reminder-card:first-child { background: var(--sage-bg); }
+  .reminder-card:active { transform: scale(0.97); }
+  .reminder-icon {
+    width: 36px; height: 36px;
+    background: var(--sage);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+  }
+  .reminder-title { font-size: 14px; font-weight: 600; color: var(--dark); margin-bottom: 2px; }
+  .reminder-desc { font-size: 12px; color: var(--mid); margin-bottom: 6px; }
+  .reminder-time { font-size: 11px; font-weight: 600; color: var(--sage); }
+
+  .mood-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    margin: 0 20px 16px;
+    padding: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  }
+  .mood-title { font-size: 15px; font-weight: 600; color: var(--dark); margin-bottom: 16px; }
+  .mood-options { display: flex; justify-content: space-between; }
+  .mood-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer;
+    padding: 8px 10px;
+    border-radius: 14px;
+    transition: all 0.2s;
+    background: none; border: none;
+  }
+  .mood-btn.selected { background: var(--orange-bg); }
+  .mood-emoji { font-size: 28px; }
+  .mood-label { font-size: 11px; color: var(--light); font-weight: 500; }
+  .mood-btn.selected .mood-label { color: var(--orange); font-weight: 600; }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 20px 20px;
+  }
+  .metric-card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  }
+  .metric-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .metric-value { font-size: 24px; font-weight: 700; color: var(--dark); }
+  .metric-unit { font-size: 13px; font-weight: 400; color: var(--mid); }
+  .mini-bars {
+    display: flex; align-items: flex-end; gap: 4px;
+    height: 30px; margin-top: 8px;
+  }
+  .mini-bar {
+    flex: 1;
+    background: var(--orange-bg);
+    border-radius: 4px 4px 0 0;
+    transition: all 0.3s;
+  }
+  .mini-bar.active { background: var(--orange); }
+  .sleep-bar-bg {
+    background: var(--sage-bg);
+    border-radius: 4px;
+    height: 6px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+  .sleep-bar-fill {
+    height: 100%;
+    background: var(--sage);
+    border-radius: 4px;
+    width: 80%;
+  }
+  .sleep-pct { font-size: 12px; color: var(--sage); font-weight: 600; margin-top: 4px; }
+
+  /* ============ EXPLORE / FAVORITES ============ */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 24px 16px;
+    flex-shrink: 0;
+  }
+  .page-title { font-family: var(--font-display); font-size: 26px; color: var(--dark); }
+  .avatar-sm {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #C9A96E, #8B7355);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid var(--orange);
+  }
+
+  .filters-row {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .filters-row::-webkit-scrollbar { display: none; }
+
+  .content-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    margin: 0 20px 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.07);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .content-card:active { transform: scale(0.98); }
+  .content-card-img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    position: relative;
+  }
+  .card-img-placeholder {
+    width: 100%;
+    height: 190px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px;
+    position: relative;
+  }
+  .fav-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 36px; height: 36px;
+    background: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 2;
+    border: none;
+    transition: transform 0.2s;
+  }
+  .fav-btn:active { transform: scale(1.2); }
+  .fav-heart { font-size: 16px; }
+  .content-card-body { padding: 14px 16px 16px; }
+  .content-type {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 4px;
+  }
+  .content-type span { color: var(--orange); }
+  .content-title { font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+  .content-desc { font-size: 13px; color: var(--mid); line-height: 1.5; }
+
+  /* ============ HISTORY SCREEN ============ */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 20px 20px;
+  }
+  .stat-card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  }
+  .stat-card:last-child { background: var(--sage-bg); }
+  .stat-card-label { font-size: 12px; color: var(--mid); font-weight: 500; margin-bottom: 4px; }
+  .stat-card-value { font-size: 28px; font-weight: 700; color: var(--orange); }
+  .stat-card:last-child .stat-card-value { color: var(--sage); }
+  .stat-card-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--orange-bg);
+    border-radius: 20px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--orange);
+    margin-top: 4px;
+  }
+  .stat-card-unit { font-size: 14px; font-weight: 400; color: var(--mid); }
+
+  .activity-item {
+    background: var(--card-bg);
+    border-radius: 18px;
+    margin: 0 20px 12px;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .activity-item:active { transform: scale(0.98); }
+  .activity-header { display: flex; gap: 12px; align-items: flex-start; }
+  .activity-icon {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .activity-icon.meditation { background: var(--orange-bg); }
+  .activity-icon.walk { background: var(--sage-bg); }
+  .activity-icon.journal { background: #EEF0F8; }
+  .activity-icon.sound { background: #FEF3E2; }
+  .activity-meta { flex: 1; }
+  .activity-title { font-size: 15px; font-weight: 700; color: var(--dark); }
+  .activity-date { font-size: 12px; color: var(--light); font-weight: 500; }
+  .activity-desc { font-size: 13px; color: var(--mid); margin-top: 4px; line-height: 1.4; }
+  .activity-stats { display: flex; gap: 16px; margin-top: 10px; }
+  .activity-stat { font-size: 12px; color: var(--mid); display: flex; align-items: center; gap: 4px; }
+  .activity-img {
+    width: 100%;
+    height: 120px;
+    border-radius: 12px;
+    object-fit: cover;
+    margin-top: 10px;
+    background: linear-gradient(135deg, #2d5a27, #4a7c59);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+  }
+  .read-entry { font-size: 13px; font-weight: 600; color: var(--orange); display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; }
+  .progress-bar-bg { background: var(--border); border-radius: 4px; height: 6px; margin-top: 8px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--orange); border-radius: 4px; }
+  .load-more-btn {
+    display: block;
+    width: calc(100% - 40px);
+    margin: 4px 20px 20px;
+    padding: 16px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--mid);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .load-more-btn:active { background: var(--border); }
+
+  /* ============ PROFILE SCREEN ============ */
+  .profile-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 24px 24px;
+  }
+  .profile-avatar {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #C9A96E, #8B7355);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin-bottom: 12px;
+    position: relative;
+    border: 3px solid white;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+  .avatar-edit {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 26px; height: 26px;
+    background: var(--orange);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    border: 2px solid white;
+  }
+  .profile-name { font-family: var(--font-display); font-size: 22px; color: var(--dark); }
+  .profile-subtitle { font-size: 13px; color: var(--mid); margin-top: 2px; }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 20px 20px;
+  }
+  .metric-mini {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .metric-mini-icon {
+    width: 36px; height: 36px;
+    background: var(--orange-bg);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .metric-mini-label { font-size: 11px; color: var(--mid); }
+  .metric-mini-value { font-size: 16px; font-weight: 700; color: var(--dark); }
+
+  .step-progress {
+    background: var(--card-bg);
+    border-radius: 18px;
+    margin: 0 20px 16px;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .step-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .step-label { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--mid); }
+  .step-value { font-size: 15px; font-weight: 700; color: var(--dark); }
+  .step-bar { height: 8px; background: var(--border); border-radius: 8px; overflow: hidden; }
+  .step-fill { height: 100%; width: 84%; background: linear-gradient(90deg, var(--orange), var(--orange-light)); border-radius: 8px; }
+  .step-pct { font-size: 12px; color: var(--orange); font-weight: 600; text-align: right; margin-top: 4px; }
+
+  .med-info-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    margin: 0 20px 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .med-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .med-item:last-child { border-bottom: none; }
+  .med-item:active { background: var(--cream); }
+  .med-icon {
+    width: 36px; height: 36px;
+    background: var(--orange-bg);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .med-content { flex: 1; }
+  .med-label { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--mid); }
+  .med-value { font-size: 14px; font-weight: 600; color: var(--dark); }
+  .med-arrow { color: var(--light); font-size: 18px; }
+
+  .journey-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    margin: 0 20px 20px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .journey-img {
+    width: 100%;
+    height: 130px;
+    background: linear-gradient(135deg, var(--sage) 0%, #3d5c52 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px;
+  }
+  .journey-body { padding: 16px; }
+  .journey-title { font-size: 17px; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+  .journey-progress { background: var(--border); height: 6px; border-radius: 6px; overflow: hidden; }
+  .journey-fill { height: 100%; background: var(--orange); border-radius: 6px; width: 80%; }
+  .journey-desc { font-size: 13px; color: var(--mid); margin-top: 8px; }
+
+  /* LANGUAGE SECTION */
+  .lang-section {
+    margin: 0 20px 20px;
+  }
+  .lang-section .section-title { padding: 0 0 12px; font-size: 16px; }
+  .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lang-btn {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+  }
+  .lang-btn.active {
+    border-color: var(--orange);
+    background: var(--orange-bg);
+  }
+  .lang-flag { font-size: 22px; }
+  .lang-name { font-size: 14px; font-weight: 600; color: var(--dark); }
+  .lang-btn.active .lang-name { color: var(--orange); }
+  .lang-check { margin-left: auto; font-size: 16px; color: var(--orange); opacity: 0; }
+  .lang-btn.active .lang-check { opacity: 1; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--dark);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: flex-end;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal-sheet {
+    background: var(--cream);
+    border-radius: 28px 28px 0 0;
+    padding: 24px;
+    width: 100%;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+  }
+  .modal-overlay.open .modal-sheet {
+    transform: translateY(0);
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+  .modal-title { font-family: var(--font-display); font-size: 22px; color: var(--dark); margin-bottom: 16px; }
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    width: 32px; height: 32px;
+    background: var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    border: none;
+    font-size: 16px;
+    color: var(--mid);
+  }
+
+  /* ONBOARDING */
+  #screen-onboarding {
+    background: linear-gradient(170deg, var(--orange) 0%, #C44A18 50%, var(--dark) 100%);
+    justify-content: flex-end;
+  }
+  .onboarding-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .ob-circles {
+    position: relative;
+    width: 300px; height: 300px;
+    top: -60px;
+  }
+  .ob-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.2);
+  }
+  .ob-circle:nth-child(1) { width: 100%; height: 100%; inset: 0; }
+  .ob-circle:nth-child(2) { width: 75%; height: 75%; top: 12.5%; left: 12.5%; background: rgba(255,255,255,0.05); }
+  .ob-circle:nth-child(3) { width: 50%; height: 50%; top: 25%; left: 25%; background: rgba(255,255,255,0.08); }
+  .ob-emoji { position: absolute; font-size: 48px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  .onboarding-content {
+    background: white;
+    border-radius: 28px 28px 0 0;
+    padding: 32px 28px 40px;
+    position: relative;
+    z-index: 1;
+  }
+  .ob-logo { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 22px; color: var(--dark); margin-bottom: 20px; }
+  .ob-title { font-family: var(--font-display); font-size: 28px; color: var(--dark); line-height: 1.2; margin-bottom: 12px; }
+  .ob-subtitle { font-size: 15px; color: var(--mid); line-height: 1.6; margin-bottom: 32px; }
+  .ob-dots { display: flex; gap: 8px; margin-bottom: 24px; }
+  .ob-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .ob-dot.active { background: var(--orange); width: 24px; border-radius: 4px; }
+
+  /* Explore search */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: 16px;
+    margin: 0 20px 16px;
+    padding: 0 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    gap: 10px;
+  }
+  .search-bar input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 14px 0;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--dark);
+    outline: none;
+  }
+  .search-bar input::placeholder { color: var(--light); }
+  .search-icon { color: var(--light); font-size: 18px; }
+
+  /* Explore categories */
+  .category-row {
+    display: flex; gap: 10px;
+    padding: 0 20px 16px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .category-row::-webkit-scrollbar { display: none; }
+  .category-card {
+    min-width: 100px;
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 16px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border: 2px solid transparent;
+    flex-shrink: 0;
+  }
+  .category-card:active, .category-card.active { border-color: var(--orange); background: var(--orange-bg); }
+  .category-emoji { font-size: 24px; margin-bottom: 6px; }
+  .category-name { font-size: 12px; font-weight: 600; color: var(--mid); }
+  .category-card.active .category-name { color: var(--orange); }
+
+  /* i18n */
+  [data-i18n] {}
+</style>
+</head>
+<body>
+
+<div class="phone" id="app">
+
+  <!-- ===== SCREEN: ONBOARDING ===== -->
+  <div class="screen active" id="screen-onboarding">
+    <div class="onboarding-bg">
+      <div class="ob-circles">
+        <div class="ob-circle"></div>
+        <div class="ob-circle"></div>
+        <div class="ob-circle"></div>
+        <div class="ob-emoji">🌿</div>
+      </div>
+    </div>
+    <div class="onboarding-content">
+      <div class="ob-logo">
+        <div class="logo-icon" style="width:28px;height:28px;border-radius:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2C7 2 3 7 3 12s4 10 9 10 9-5 9-10S17 2 12 2z" fill="white"/><path d="M12 6v12M8 10l4-4 4 4" stroke="rgba(232,93,38,0.7)" stroke-width="1.5"/></svg>
+        </div>
+        Soulspring
+      </div>
+      <div class="ob-dots">
+        <div class="ob-dot active"></div>
+        <div class="ob-dot"></div>
+        <div class="ob-dot"></div>
+      </div>
+      <div class="ob-title" data-i18n="ob_title">Tu bienestar,<br>en un solo lugar</div>
+      <div class="ob-subtitle" data-i18n="ob_subtitle">Medita, muévete, reflexiona y rastrea tu salud con guías personalizadas para ti.</div>
+      <button class="btn-primary" onclick="navigate('login')" data-i18n="ob_cta">Comenzar ahora →</button>
+      <div style="text-align:center;margin-top:16px;">
+        <span style="font-size:14px;color:var(--mid);" data-i18n="ob_have_account">¿Ya tienes cuenta? </span>
+        <span style="font-size:14px;font-weight:600;color:var(--orange);cursor:pointer;" onclick="navigate('login')" data-i18n="ob_login">Iniciar sesión</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: LOGIN ===== -->
+  <div class="screen" id="screen-login">
+    <div class="scroll-area">
+      <div class="login-logo-area">
+        <div class="login-logo-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M12 3C7.5 3 4 7 4 12s3.5 9 8 9 8-4 8-9-3.5-9-8-9z" fill="white" fill-opacity="0.9"/><path d="M12 7v10M9 10l3-3 3 3" stroke="rgba(232,93,38,0.6)" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <h1>Soulspring</h1>
+        <p data-i18n="login_subtitle">Ingresa tus credenciales para continuar<br>tu camino de bienestar.</p>
+      </div>
+
+      <div class="login-form-card">
+        <div class="form-group">
+          <label class="form-label" data-i18n="login_user">Usuario</label>
+          <div class="form-input-wrap">
+            <input class="form-input" type="text" placeholder="Tu usuario" id="login-user" data-i18n-ph="login_user_ph">
+            <span class="form-input-icon">👤</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-row">
+            <label class="form-label" data-i18n="login_pass">Contraseña</label>
+            <span class="form-forgot" onclick="showToast(i18n('forgot_msg'))" data-i18n="login_forgot">¿Olvidaste?</span>
+          </div>
+          <div class="form-input-wrap">
+            <input class="form-input" type="password" value="••••••••" id="login-pass">
+            <span class="form-input-icon">🔒</span>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="doLogin()" data-i18n="login_btn">Iniciar sesión</button>
+        <div class="divider-or"><span data-i18n="login_or">O CONTINUAR CON</span></div>
+        <div class="social-btns">
+          <button class="btn-secondary" onclick="showToast('Google login')">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Google
+          </button>
+          <button class="btn-secondary" onclick="showToast('Apple login')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            Apple
+          </button>
+        </div>
+      </div>
+      <div class="login-footer">
+        <span data-i18n="login_no_account">¿No tienes cuenta? </span>
+        <a onclick="showToast(i18n('signup_msg'))" data-i18n="login_signup">Regístrate</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN: HOME ===== -->
+  <div class="screen" id="screen-home">
+    <div class="status-bar flex-shrink-0" style="padding:14px 24px 0">
+      <span style="font-weight:700">9:41</span>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span>📶</span><span>🔋</span>
+      </div>
+    </div>
+    <div class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3C7.5 3 4 7 4 12s3.5 9 8 9 8-4 8-9-3.5-9-8-9z" fill="white" fill-opacity="0.9"/></svg>
+        </div>
+        Soulspring
+      </div>
+      <div class="icon-bell" onclick="showToast(i18n('notif_msg'))">
+        🔔
+        <div class="bell-dot"></div>
+      </div>
+    </div>
+    <div class="scroll-area">
+      <!-- Hero -->
+      <div class="home-hero">
+        <div class="hero-greeting" data-i18n="home_greeting">Bienvenida de vuelta 👋</div>
+        <div class="hero-name">Elena</div>
+        <div class="hero-ring-wrap">
+          <div class="ring-container">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="8"/>
+              <circle cx="40" cy="40" r="32" fill="none" stroke="white" stroke-width="8"
+                stroke-dasharray="201" stroke-dashoffset="36" stroke-linecap="round"/>
+            </svg>
+            <div class="ring-label">
+              <span class="ring-pct">82%</span>
+              <span class="ring-sub" data-i18n="home_daily">DIARIO</span>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <span class="stat-name"><span class="stat-dot" style="background:var(--orange-light)"></span><span data-i18n="stat_steps">Pasos</span></span>
+              <span class="stat-val">8,432 / 10k</span>
+            </div>
+            <div class="hero-stat">
+              <span class="stat-name"><span class="stat-dot" style="background:var(--sage-light)"></span><span data-i18n="stat_movement">Movimiento</span></span>
+              <span class="stat-val">45 min</span>
+            </div>
+            <div class="hero-stat">
+              <span class="stat-name"><span class="stat-dot" style="background:#87CEEB"></span><span data-i18n="stat_calories">Calorías</span></span>
+              <span class="stat-val">1,240 kcal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reminders -->
+      <div class="section-header">
+        <span class="section-title" data-i18n="reminders">Recordatorios</span>
+        <span class="section-link" onclick="showToast(i18n('see_all'))" data-i18n="view_all">Ver todo</span>
+      </div>
+      <div class="reminders-scroll">
+        <div class="reminder-card" onclick="showToast(i18n('reminder_water'))">
+          <div class="reminder-icon">💧</div>
+          <div class="reminder-title" data-i18n="rem_hydration">Hidratación</div>
+          <div class="reminder-desc" data-i18n="rem_water_desc">Bebe 250ml ahora</div>
+          <div class="reminder-time">10:30 AM</div>
+        </div>
+        <div class="reminder-card" onclick="showToast(i18n('reminder_med'))" style="background:var(--orange-bg)">
+          <div class="reminder-icon" style="background:var(--orange)">🧘</div>
+          <div class="reminder-title" data-i18n="rem_meditation">Meditación</div>
+          <div class="reminder-desc" data-i18n="rem_med_desc">5 min de atención plena</div>
+          <div class="reminder-time" style="color:var(--orange)">11:00 AM</div>
+        </div>
+        <div class="reminder-card" onclick="showToast(i18n('reminder_walk'))">
+          <div class="reminder-icon">🚶</div>
+          <div class="reminder-title" data-i18n="rem_walk">Caminata</div>
+          <div class="reminder-desc" data-i18n="rem_walk_desc">Camina 10 min</div>
+          <div class="reminder-time">2:00 PM</div>
+        </div>
+      </div>
+
+      <!-- Mood -->
+      <div class="mood-card" style="margin-top:16px">
+        <div class="mood-title" data-i18n="mood_q">¿Cómo te sientes?</div>
+        <div class="mood-options">
+          <button class="mood-btn" onclick="selectMood(this,'sad')"><span class="mood-emoji">😔</span><span class="mood-label" data-i18n="mood_sad">Triste</span></button>
+          <button class="mood-btn" onclick="selectMood(this,'neutral')"><span class="mood-emoji">😐</span><span class="mood-label" data-i18n="mood_neutral">Neutral</span></button>
+          <button class="mood-btn selected" onclick="selectMood(this,'good')"><span class="mood-emoji">😊</span><span class="mood-label" data-i18n="mood_good">Bien</span></button>
+          <button class="mood-btn" onclick="selectMood(this,'great')"><span class="mood-emoji">😄</span><span class="mood-label" data-i18n="mood_great">Genial</span></button>
+          <button class="mood-btn" onclick="selectMood(this,'radiant')"><span class="mood-emoji">🤩</span><span class="mood-label" data-i18n="mood_radiant">Radiante</span></button>
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-label">❤️ <span data-i18n="metric_hr">Ritmo Cardíaco</span></div>
+          <div class="metric-value">72 <span class="metric-unit">bpm</span></div>
+          <div class="mini-bars">
+            <div class="mini-bar" style="height:40%"></div>
+            <div class="mini-bar" style="height:60%"></div>
+            <div class="mini-bar" style="height:55%"></div>
+            <div class="mini-bar active" style="height:90%"></div>
+            <div class="mini-bar" style="height:65%"></div>
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label" style="color:var(--sage)">🌙 <span data-i18n="metric_sleep">Sueño</span></div>
+          <div class="metric-value">7.4 <span class="metric-unit" data-i18n="hrs">hrs</span></div>
+          <div class="sleep-bar-bg"><div class="sleep-bar-fill"></div></div>
+          <div class="sleep-pct">80%</div>
+        </div>
+      </div>
+    </div>
+    <!-- Nav -->
+    <nav class="nav-bar">
+      <div class="nav-item active" onclick="navigate('home')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/><polyline points="9,22 9,12 15,12 15,22" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="nav_home">HOME</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" onclick="navigate('history')">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="var(--light)" stroke-width="2"/><polyline points="12,6 12,12 16,14" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="nav_history">HISTORIAL</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" onclick="navigate('favorites')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="var(--light)" stroke-width="2"/></svg>
+        <span data-i18n="nav_favs">FAVORITOS</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" onclick="navigate('profile')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="var(--light)" stroke-width="2"/></svg>
+        <span data-i18n="nav_profile">PERFIL</span>
+        <div class="nav-dot"></div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===== SCREEN: EXPLORE ===== -->
+  <div class="screen" id="screen-explore">
+    <div class="status-bar flex-shrink-0" style="padding:14px 24px 0">
+      <span style="font-weight:700">9:41</span>
+      <div style="display:flex;gap:6px">📶🔋</div>
+    </div>
+    <div class="page-header">
+      <div class="page-title" data-i18n="explore_title">Explorar</div>
+      <div class="avatar-sm" onclick="navigate('profile')">🧘</div>
+    </div>
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" data-i18n-ph="search_ph" placeholder="Buscar meditaciones, artículos..." oninput="filterContent(this.value)">
+    </div>
+    <div class="filters-row" id="explore-filters">
+      <div class="chip active" onclick="filterExplore(this,'all')" data-i18n="filter_all">Todo</div>
+      <div class="chip" onclick="filterExplore(this,'meditation')" data-i18n="filter_med">Meditaciones</div>
+      <div class="chip" onclick="filterExplore(this,'article')" data-i18n="filter_art">Artículos</div>
+      <div class="chip" onclick="filterExplore(this,'class')" data-i18n="filter_class">Clases</div>
+    </div>
+    <div class="scroll-area">
+      <div class="section-header"><span class="section-title" data-i18n="categories">Categorías</span></div>
+      <div class="category-row">
+        <div class="category-card active" onclick="toggleCategory(this)"><div class="category-emoji">🧘</div><div class="category-name" data-i18n="cat_mind">Mente</div></div>
+        <div class="category-card" onclick="toggleCategory(this)"><div class="category-emoji">🏃</div><div class="category-name" data-i18n="cat_body">Cuerpo</div></div>
+        <div class="category-card" onclick="toggleCategory(this)"><div class="category-emoji">😴</div><div class="category-name" data-i18n="cat_sleep">Sueño</div></div>
+        <div class="category-card" onclick="toggleCategory(this)"><div class="category-emoji">🌿</div><div class="category-name" data-i18n="cat_nature">Naturaleza</div></div>
+        <div class="category-card" onclick="toggleCategory(this)"><div class="category-emoji">✍️</div><div class="category-name" data-i18n="cat_journal">Diario</div></div>
+      </div>
+
+      <div class="section-header"><span class="section-title" data-i18n="recommended">Recomendados</span></div>
+
+      <div class="content-card" data-type="meditation" onclick="openContent('Morning Mindset')">
+        <div class="card-img-placeholder" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+          <button class="fav-btn" onclick="toggleFav(event,this)">
+            <span class="fav-heart">🤍</span>
+          </button>
+          🧠
+        </div>
+        <div class="content-card-body">
+          <div class="content-type"><span data-i18n="type_med">MEDITACIÓN</span> • 10 MIN</div>
+          <div class="content-title" data-i18n="c1_title">Morning Mindset</div>
+          <div class="content-desc" data-i18n="c1_desc">Comienza tu día con claridad e intención a través de esta visualización guiada…</div>
+        </div>
+      </div>
+
+      <div class="content-card" data-type="article" onclick="openContent('Posture at Work')">
+        <div class="card-img-placeholder" style="background:linear-gradient(135deg,#f093fb,#f5576c)">
+          <button class="fav-btn" onclick="toggleFav(event,this)">
+            <span class="fav-heart">🤍</span>
+          </button>
+          💻
+        </div>
+        <div class="content-card-body">
+          <div class="content-type"><span data-i18n="type_art">ARTÍCULO</span> • 5 MIN</div>
+          <div class="content-title" data-i18n="c2_title">Postura en el Trabajo</div>
+          <div class="content-desc" data-i18n="c2_desc">La guía definitiva para mantener la salud de tu columna mientras trabajas en escritorio…</div>
+        </div>
+      </div>
+
+      <div class="content-card" data-type="class" onclick="openContent('Desk Yoga')">
+        <div class="card-img-placeholder" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">
+          <button class="fav-btn" onclick="toggleFav(event,this)">
+            <span class="fav-heart">🤍</span>
+          </button>
+          🧘‍♀️
+        </div>
+        <div class="content-card-body">
+          <div class="content-type"><span data-i18n="type_class">CLASE</span> • 15 MIN</div>
+          <div class="content-title" data-i18n="c3_title">Desk Yoga Flows</div>
+          <div class="content-desc" data-i18n="c3_desc">Movimientos rápidos que puedes hacer sin salir de tu silla para liberar tensión…</div>
+        </div>
+      </div>
+
+      <div class="content-card" data-type="meditation" onclick="openContent('Deep Sleep')">
+        <div class="card-img-placeholder" style="background:linear-gradient(135deg,#0f2027,#203a43,#2c5364)">
+          <button class="fav-btn" onclick="toggleFav(event,this)">
+            <span class="fav-heart">🤍</span>
+          </button>
+          🌙
+        </div>
+        <div class="content-card-body">
+          <div class="content-type"><span data-i18n="type_med">MEDITACIÓN</span> • 20 MIN</div>
+          <div class="content-title" data-i18n="c4_title">Deep Sleep Journey</div>
+          <div class="content-desc" data-i18n="c4_desc">Relaja tu mente y prepárate para un sueño profundo y reparador…</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-bar">
+      <div class="nav-item" onclick="navigate('home')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/><polyline points="9,22 9,12 15,12 15,22" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="nav_home">HOME</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item active" onclick="navigate('explore')">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="var(--orange)" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="nav_explore">EXPLORAR</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" onclick="navigate('favorites')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="var(--light)" stroke-width="2"/></svg>
+        <span data-i18n="nav_favs">FAVORITOS</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" onclick="navigate('profile')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="var(--light)" stroke-width="2"/></svg>
+        <span data-i18n="nav_profile">PERFIL</span>
+        <div class="nav-dot"></div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===== SCREEN: FAVORITES ===== -->
+  <div class="screen" id="screen-favorites">
+    <div class="status-bar flex-shrink-0" style="padding:14px 24px 0">
+      <span style="font-weight:700">9:41</span>
+      <div style="display:flex;gap:6px">📶🔋</div>
+    </div>
+    <div class="page-header">
+      <div class="page-title" data-i18n="nav_favs">Favoritos</div>
+      <div class="avatar-sm" onclick="navigate('profile')">🧘</div>
+    </div>
+    <div class="filters-row">
+      <div class="chip active" onclick="filterFavs(this,'all')" data-i18n="filter_all">Todo</div>
+      <div class="chip" onclick="filterFavs(this,'meditation')" data-i18n="filter_med">Meditaciones</div>
+      <div class="chip" onclick="filterFavs(this,'article')" data-i18n="filter_art">Artículos</div>
+      <div class="chip" onclick="filterFavs(this,'class')" data-i18n="filter_class">Clases</div>
+    </div>
+    <div class="scroll-area" id="favs-list">
+      <div class="content-card" data-type="meditation" onclick="openContent('Morning Mindset')">
+        <div class="card-img-placeholder" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+          <button class="fav-btn" onclick="toggleFav(event,this)">
+            <span class="fav-heart">❤️</span>
+          </button>
+          🧠
+        </div>
+        <div class="content-card-body">
+          <div class="content-type"><span data-i18n="type_med">MEDITACIÓN</span> • 10 MIN</div>
+          <div class="content-title" data-i18n="c1_title">Morning Mindset</div>
+          <div class="content-desc" data-i18n="c1_desc">Comienza tu día con claridad e intención a través de esta visualización guiada…</div>
+        </div>
+      </div>
+
+      <div class="content-card" data-type="article" onclick="openContent('Posture at Work')">
+        <div class="card-img-placeholder" style="background:linear-gradient(135deg,#f093fb,#f5576c)">
+          <button class="fav-btn" onclick="toggleFav(event,this)">
+            <span class="fav-heart">❤️</span>
+          </button>
+          💻
+        </div>
+        <div class="content-card-body">
+          <div class="content-type"><span data-i18n="type_art">ARTÍCULO</span> • 5 MIN</div>
+          <div class="content-title" data-i18n="c2_title">Postura en el Trabajo</div>
+          <div class="content-desc" data-i18n="c2_desc">La guía definitiva para mantener la salud de tu columna mientras trabajas en escritorio…</div>
+        </div>
+      </div>
+
+      <div class="content-card" data-type="class" onclick="openContent('Desk Yoga')">
+        <div class="card-img-placeholder" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">
+          <button class="fav-btn" onclick="toggleFav(event,this)">
+            <span class="fav-heart">❤️</span>
+          </button>
+          🧘‍♀️
+        </div>
+        <div class="content-card-body">
+          <div class="content-type"><span data-i18n="type_class">CLASE</span> • 15 MIN</div>
+          <div class="content-title" data-i18n="c3_title">Desk Yoga Flows</div>
+          <div class="content-desc" data-i18n="c3_desc">Movimientos rápidos que puedes hacer sin salir de tu silla para liberar tensión…</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav-bar">
+      <div class="nav-item" onclick="navigate('home')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/><polyline points="9,22 9,12 15,12 15,22" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="nav_home">HOME</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" onclick="navigate('explore')">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="var(--light)" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="nav_explore">EXPLORAR</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item active" onclick="navigate('favorites')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="var(--orange)" stroke-width="2" fill="var(--orange)"/></svg>
+        <span data-i18n="nav_favs">FAVORITOS</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" onclick="navigate('profile')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="var(--light)" stroke-width="2"/></svg>
+        <span data-i18n="nav_profile">PERFIL</span>
+        <div class="nav-dot"></div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===== SCREEN: HISTORY ===== -->
+  <div class="screen" id="screen-history">
+    <div class="status-bar flex-shrink-0" style="padding:14px 24px 0">
+      <span style="font-weight:700">9:41</span>
+      <div style="display:flex;gap:6px">📶🔋</div>
+    </div>
+    <div class="app-header">
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--orange);text-transform:uppercase;" data-i18n="wellness_journey">WELLNESS JOURNEY</div>
+        <div style="font-family:var(--font-display);font-size:26px;color:var(--dark);" data-i18n="history_title">Historial</div>
+      </div>
+      <div class="icon-bell" onclick="showToast(i18n('notif_msg'))">🔔</div>
+    </div>
+    <div class="scroll-area">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-label" data-i18n="total_sessions">Total Sesiones</div>
+          <div class="stat-card-value">128 <span class="stat-card-badge">+4 esta semana</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label" data-i18n="mindful_hours">Horas Conscientes</div>
+          <div class="stat-card-value">42.5 <span class="stat-card-unit" data-i18n="hrs">hrs</span></div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title" data-i18n="recent_activities">Actividades Recientes</span>
+      </div>
+
+      <div class="activity-item">
+        <div class="activity-header">
+          <div class="activity-icon meditation">🧘</div>
+          <div class="activity-meta">
+            <div style="display:flex;justify-content:space-between;">
+              <div class="activity-title" data-i18n="act1_title">Morning Zen Meditation</div>
+              <div class="activity-date" data-i18n="today">Hoy</div>
+            </div>
+            <div class="activity-desc" data-i18n="act1_desc">Una sesión enfocada en respiración y claridad.</div>
+            <div class="activity-stats">
+              <span class="activity-stat">⏱ 20 min</span>
+              <span class="activity-stat">❤️ 82 bpm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="activity-item">
+        <div class="activity-header">
+          <div class="activity-icon walk">🌲</div>
+          <div class="activity-meta">
+            <div style="display:flex;justify-content:space-between;">
+              <div class="activity-title" data-i18n="act2_title">Forest Immersion Walk</div>
+              <div class="activity-date" data-i18n="yesterday">Ayer</div>
+            </div>
+            <div class="activity-desc">Redwood Trail Parkway</div>
+          </div>
+        </div>
+        <div class="activity-img">🌲</div>
+        <div class="activity-stats" style="margin-top:8px">
+          <span class="activity-stat">📍 4.2 km</span>
+          <span class="activity-stat">⏱ 55 min</span>
+        </div>
+      </div>
+
+      <div class="activity-item">
+        <div class="activity-header">
+          <div class="activity-icon journal">✍️</div>
+          <div class="activity-meta">
+            <div style="display:flex;justify-content:space-between;">
+              <div class="activity-title" data-i18n="act3_title">Reflexión de Gratitud</div>
+              <div class="activity-date">Oct 12</div>
+            </div>
+            <div class="activity-desc" data-i18n="act3_desc">"Encontré paz en los pequeños momentos de hoy, específicamente…"</div>
+            <span class="read-entry" onclick="showToast(i18n('read_entry'))" data-i18n="read_entry_btn">Leer entrada →</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="activity-item">
+        <div class="activity-header">
+          <div class="activity-icon sound">🎵</div>
+          <div class="activity-meta">
+            <div style="display:flex;justify-content:space-between;">
+              <div class="activity-title" data-i18n="act4_title">Tibetan Sound Bath</div>
+              <div class="activity-date">Oct 10</div>
+            </div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:100%"></div></div>
+            <div style="font-size:12px;color:var(--orange);font-weight:600;margin-top:4px;" data-i18n="completed">Completado</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="load-more-btn" onclick="showToast(i18n('load_older'))" data-i18n="load_older">Cargar registros anteriores</button>
+    </div>
+    <nav class="nav-bar">
+      <div class="nav-item" onclick="navigate('home')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/><polyline points="9,22 9,12 15,12 15,22" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="nav_home">HOME</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item active" onclick="navigate('history')">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="var(--orange)" stroke-width="2"/><polyline points="12,6 12,12 16,14" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="nav_history">HISTORIAL</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" onclick="navigate('favorites')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="var(--light)" stroke-width="2"/></svg>
+        <span data-i18n="nav_favs">FAVORITOS</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" onclick="navigate('profile')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="var(--light)" stroke-width="2"/></svg>
+        <span data-i18n="nav_profile">PERFIL</span>
+        <div class="nav-dot"></div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===== SCREEN: PROFILE ===== -->
+  <div class="screen" id="screen-profile">
+    <div class="status-bar flex-shrink-0" style="padding:14px 24px 0">
+      <span style="font-weight:700">9:41</span>
+      <div style="display:flex;gap:6px">📶🔋</div>
+    </div>
+    <div class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3C7.5 3 4 7 4 12s3.5 9 8 9 8-4 8-9-3.5-9-8-9z" fill="white" fill-opacity="0.9"/></svg>
+        </div>
+        Soulspring
+      </div>
+      <div class="icon-bell" onclick="showToast(i18n('notif_msg'))">🔔</div>
+    </div>
+    <div class="scroll-area">
+      <!-- Avatar -->
+      <div class="profile-hero">
+        <div class="profile-avatar">
+          🧘
+          <div class="avatar-edit" onclick="showToast(i18n('edit_photo'))">✏️</div>
+        </div>
+        <div class="profile-name">Elena Richardson</div>
+        <div class="profile-subtitle">Wellness Enthusiast • San Francisco</div>
+      </div>
+
+      <!-- Health Metrics -->
+      <div class="section-header">
+        <span class="section-title" data-i18n="health_metrics">Métricas de Salud</span>
+        <span class="section-link" onclick="showToast(i18n('see_all'))" data-i18n="view_all">Ver todo</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-mini">
+          <div class="metric-mini-icon">❤️</div>
+          <div>
+            <div class="metric-mini-label" data-i18n="metric_hr">Ritmo Cardíaco</div>
+            <div class="metric-mini-value">72 bpm</div>
+          </div>
+        </div>
+        <div class="metric-mini">
+          <div class="metric-mini-icon" style="background:var(--sage-bg)">🌙</div>
+          <div>
+            <div class="metric-mini-label" data-i18n="metric_sleep">Sueño</div>
+            <div class="metric-mini-value">7h 45m</div>
+          </div>
+        </div>
+      </div>
+      <div class="step-progress">
+        <div class="step-header">
+          <span class="step-label" data-i18n="daily_goal">META DIARIA DE PASOS</span>
+          <span class="step-value">8,432 / 10k</span>
+        </div>
+        <div class="step-bar"><div class="step-fill"></div></div>
+        <div class="step-pct">84%</div>
+      </div>
+
+      <!-- Medical Info -->
+      <div class="section-header"><span class="section-title" data-i18n="medical_info">Información Médica</span></div>
+      <div class="med-info-card">
+        <div class="med-item" onclick="showMedModal('blood')">
+          <div class="med-icon">🩸</div>
+          <div class="med-content">
+            <div class="med-label" data-i18n="blood_type">Tipo de Sangre</div>
+            <div class="med-value">O Positivo (O+)</div>
+          </div>
+          <span class="med-arrow">›</span>
+        </div>
+        <div class="med-item" onclick="showMedModal('allergies')">
+          <div class="med-icon">⚠️</div>
+          <div class="med-content">
+            <div class="med-label" data-i18n="allergies">Alergias</div>
+            <div class="med-value">Penicilina, Maní</div>
+          </div>
+          <span class="med-arrow">›</span>
+        </div>
+        <div class="med-item" onclick="showMedModal('conditions')">
+          <div class="med-icon">📋</div>
+          <div class="med-content">
+            <div class="med-label" data-i18n="conditions">Condiciones</div>
+            <div class="med-value" data-i18n="none_reported">Ninguna Reportada</div>
+          </div>
+          <span class="med-arrow">›</span>
+        </div>
+      </div>
+
+      <!-- Wellness Journey -->
+      <div class="section-header"><span class="section-title" data-i18n="wellness_journey_sect">Viaje de Bienestar</span></div>
+      <div class="journey-card">
+        <div class="journey-img">🧘‍♀️</div>
+        <div class="journey-body">
+          <div class="journey-title" data-i18n="weekly_goal">Meta Semanal: 5 Días Mindfulness</div>
+          <div class="journey-progress"><div class="journey-fill"></div></div>
+          <div class="journey-desc" data-i18n="sessions_done">4 de 5 sesiones completadas</div>
+        </div>
+      </div>
+
+      <!-- LANGUAGE SECTION -->
+      <div class="section-header"><span class="section-title" data-i18n="language_title">Idioma / Language</span></div>
+      <div class="lang-section">
+        <div class="lang-grid">
+          <button class="lang-btn active" onclick="setLang('es',this)">
+            <span class="lang-flag">🇲🇽</span>
+            <span class="lang-name">Español</span>
+            <span class="lang-check">✓</span>
+          </button>
+          <button class="lang-btn" onclick="setLang('en',this)">
+            <span class="lang-flag">🇺🇸</span>
+            <span class="lang-name">English</span>
+            <span class="lang-check">✓</span>
+          </button>
+          <button class="lang-btn" onclick="setLang('pt',this)">
+            <span class="lang-flag">🇧🇷</span>
+            <span class="lang-name">Português</span>
+            <span class="lang-check">✓</span>
+          </button>
+          <button class="lang-btn" onclick="setLang('fr',this)">
+            <span class="lang-flag">🇫🇷</span>
+            <span class="lang-name">Français</span>
+            <span class="lang-check">✓</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Logout -->
+      <div style="padding:0 20px 32px">
+        <button class="btn-secondary" onclick="navigate('login')" style="color:var(--orange);border-color:var(--orange);" data-i18n="logout">
+          Cerrar sesión
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-bar">
+      <div class="nav-item" onclick="navigate('home')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/><polyline points="9,22 9,12 15,12 15,22" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="nav_home">HOME</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" onclick="navigate('history')">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="var(--light)" stroke-width="2"/><polyline points="12,6 12,12 16,14" stroke="var(--light)" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="nav_history">HISTORIAL</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" onclick="navigate('favorites')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" stroke="var(--light)" stroke-width="2"/></svg>
+        <span data-i18n="nav_favs">FAVORITOS</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item active" onclick="navigate('profile')">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="var(--orange)" stroke-width="2"/></svg>
+        <span data-i18n="nav_profile">PERFIL</span>
+        <div class="nav-dot"></div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===== MODAL: Content Detail ===== -->
+  <div class="modal-overlay" id="modal-content" onclick="closeModal('content')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <button class="modal-close" onclick="closeModal('content')">✕</button>
+      <div id="modal-content-inner"></div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: Medical ===== -->
+  <div class="modal-overlay" id="modal-med" onclick="closeModal('med')">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-handle"></div>
+      <button class="modal-close" onclick="closeModal('med')">✕</button>
+      <div id="modal-med-inner"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+</div><!-- /phone -->
+
+<script>
+// ============ i18n ============
+const translations = {
+  es: {
+    ob_title: 'Tu bienestar,\nen un solo lugar',
+    ob_subtitle: 'Medita, muévete, reflexiona y rastrea tu salud con guías personalizadas para ti.',
+    ob_cta: 'Comenzar ahora →',
+    ob_have_account: '¿Ya tienes cuenta? ',
+    ob_login: 'Iniciar sesión',
+    login_subtitle: 'Ingresa tus credenciales para continuar\ntu camino de bienestar.',
+    login_user: 'Usuario', login_user_ph: 'Tu usuario',
+    login_pass: 'Contraseña', login_forgot: '¿Olvidaste?',
+    login_btn: 'Iniciar sesión', login_or: 'O CONTINUAR CON',
+    login_no_account: '¿No tienes cuenta? ', login_signup: 'Regístrate',
+    home_greeting: 'Bienvenida de vuelta 👋',
+    home_daily: 'DIARIO',
+    stat_steps: 'Pasos', stat_movement: 'Movimiento', stat_calories: 'Calorías',
+    reminders: 'Recordatorios', view_all: 'Ver todo',
+    rem_hydration: 'Hidratación', rem_water_desc: 'Bebe 250ml ahora',
+    rem_meditation: 'Meditación', rem_med_desc: '5 min de atención plena',
+    rem_walk: 'Caminata', rem_walk_desc: 'Camina 10 min',
+    mood_q: '¿Cómo te sientes?',
+    mood_sad: 'Triste', mood_neutral: 'Neutral', mood_good: 'Bien', mood_great: 'Genial', mood_radiant: 'Radiante',
+    metric_hr: 'Ritmo Cardíaco', metric_sleep: 'Sueño', hrs: 'hrs',
+    explore_title: 'Explorar', search_ph: 'Buscar meditaciones, artículos...',
+    filter_all: 'Todo', filter_med: 'Meditaciones', filter_art: 'Artículos', filter_class: 'Clases',
+    categories: 'Categorías', recommended: 'Recomendados',
+    cat_mind: 'Mente', cat_body: 'Cuerpo', cat_sleep: 'Sueño', cat_nature: 'Naturaleza', cat_journal: 'Diario',
+    type_med: 'MEDITACIÓN', type_art: 'ARTÍCULO', type_class: 'CLASE',
+    c1_title: 'Morning Mindset', c1_desc: 'Comienza tu día con claridad e intención a través de esta visualización guiada…',
+    c2_title: 'Postura en el Trabajo', c2_desc: 'La guía definitiva para mantener la salud de tu columna mientras trabajas en escritorio…',
+    c3_title: 'Desk Yoga Flows', c3_desc: 'Movimientos rápidos que puedes hacer sin salir de tu silla para liberar tensión…',
+    c4_title: 'Deep Sleep Journey', c4_desc: 'Relaja tu mente y prepárate para un sueño profundo y reparador…',
+    wellness_journey: 'WELLNESS JOURNEY', history_title: 'Historial',
+    total_sessions: 'Total Sesiones', mindful_hours: 'Horas Conscientes',
+    recent_activities: 'Actividades Recientes',
+    act1_title: 'Morning Zen Meditation', act1_desc: 'Una sesión enfocada en respiración y claridad.',
+    act2_title: 'Forest Immersion Walk',
+    act3_title: 'Reflexión de Gratitud', act3_desc: '"Encontré paz en los pequeños momentos de hoy, específicamente…"',
+    act4_title: 'Tibetan Sound Bath', completed: 'Completado',
+    today: 'Hoy', yesterday: 'Ayer',
+    read_entry_btn: 'Leer entrada →',
+    load_older: 'Cargar registros anteriores',
+    health_metrics: 'Métricas de Salud', daily_goal: 'META DIARIA DE PASOS',
+    medical_info: 'Información Médica',
+    blood_type: 'Tipo de Sangre', allergies: 'Alergias', conditions: 'Condiciones', none_reported: 'Ninguna Reportada',
+    wellness_journey_sect: 'Viaje de Bienestar', weekly_goal: 'Meta Semanal: 5 Días Mindfulness', sessions_done: '4 de 5 sesiones completadas',
+    language_title: 'Idioma / Language', logout: 'Cerrar sesión',
+    nav_home: 'HOME', nav_history: 'HISTORIAL', nav_favs: 'FAVORITOS', nav_profile: 'PERFIL', nav_explore: 'EXPLORAR',
+    // toasts
+    forgot_msg: 'Enlace de recuperación enviado',
+    signup_msg: 'Redirigiendo a registro...',
+    notif_msg: 'Sin notificaciones nuevas',
+    see_all: 'Ver todo próximamente',
+    reminder_water: '¡Recuerda hidratarte!',
+    reminder_med: 'Hora de meditar 🧘',
+    reminder_walk: '¡Vamos a caminar!',
+    mood_saved: 'Estado de ánimo guardado ✓',
+    fav_added: 'Agregado a favoritos ❤️',
+    fav_removed: 'Eliminado de favoritos',
+    content_open: 'Abriendo contenido...',
+    load_older: 'Cargando registros anteriores...',
+    read_entry: 'Abriendo entrada del diario...',
+    edit_photo: 'Editar foto próximamente',
+    lang_changed: 'Idioma cambiado',
+  },
+  en: {
+    ob_title: 'Your wellness,\nin one place',
+    ob_subtitle: 'Meditate, move, reflect and track your health with guides personalized for you.',
+    ob_cta: 'Get started →',
+    ob_have_account: 'Already have an account? ',
+    ob_login: 'Log in',
+    login_subtitle: 'Enter your credentials to continue\nyour wellness journey.',
+    login_user: 'Username', login_user_ph: 'Your username',
+    login_pass: 'Password', login_forgot: 'Forgot?',
+    login_btn: 'Log In', login_or: 'OR CONTINUE WITH',
+    login_no_account: "Don't have an account? ", login_signup: 'Sign Up',
+    home_greeting: 'Welcome back 👋',
+    home_daily: 'DAILY',
+    stat_steps: 'Steps', stat_movement: 'Movement', stat_calories: 'Calories',
+    reminders: 'Reminders', view_all: 'View all',
+    rem_hydration: 'Hydration', rem_water_desc: 'Drink 250ml water now',
+    rem_meditation: 'Meditation', rem_med_desc: '5 min mindfulness',
+    rem_walk: 'Walk', rem_walk_desc: 'Walk 10 min',
+    mood_q: 'How are you feeling?',
+    mood_sad: 'Sad', mood_neutral: 'Neutral', mood_good: 'Good', mood_great: 'Great', mood_radiant: 'Radiant',
+    metric_hr: 'Heart Rate', metric_sleep: 'Sleep', hrs: 'hrs',
+    explore_title: 'Explore', search_ph: 'Search meditations, articles...',
+    filter_all: 'All', filter_med: 'Meditations', filter_art: 'Articles', filter_class: 'Classes',
+    categories: 'Categories', recommended: 'Recommended',
+    cat_mind: 'Mind', cat_body: 'Body', cat_sleep: 'Sleep', cat_nature: 'Nature', cat_journal: 'Journal',
+    type_med: 'MEDITATION', type_art: 'ARTICLE', type_class: 'CLASS',
+    c1_title: 'Morning Mindset', c1_desc: 'Start your day with clarity and intention through this guided visualization…',
+    c2_title: 'Posture at Work', c2_desc: 'The ultimate guide to maintaining spinal health while working at a desk…',
+    c3_title: 'Desk Yoga Flows', c3_desc: 'Quick movements you can do without leaving your chair to release tension…',
+    c4_title: 'Deep Sleep Journey', c4_desc: 'Relax your mind and prepare for deep, restorative sleep…',
+    wellness_journey: 'WELLNESS JOURNEY', history_title: 'History',
+    total_sessions: 'Total Sessions', mindful_hours: 'Mindful Hours',
+    recent_activities: 'Recent Activities',
+    act1_title: 'Morning Zen Meditation', act1_desc: 'A focused session on breathwork and clarity.',
+    act2_title: 'Forest Immersion Walk',
+    act3_title: 'Gratitude Reflection', act3_desc: '"Found peace in the small moments today, specifically…"',
+    act4_title: 'Tibetan Sound Bath', completed: 'Completed',
+    today: 'Today', yesterday: 'Yesterday',
+    read_entry_btn: 'Read entry →',
+    load_older: 'Load older records',
+    health_metrics: 'Health Metrics', daily_goal: 'DAILY STEP GOAL',
+    medical_info: 'Medical Information',
+    blood_type: 'Blood Type', allergies: 'Allergies', conditions: 'Conditions', none_reported: 'None Reported',
+    wellness_journey_sect: 'Wellness Journey', weekly_goal: 'Weekly Goal: 5 Mindful Days', sessions_done: '4 of 5 sessions completed',
+    language_title: 'Idioma / Language', logout: 'Log out',
+    nav_home: 'HOME', nav_history: 'HISTORY', nav_favs: 'FAVORITES', nav_profile: 'PROFILE', nav_explore: 'EXPLORE',
+    forgot_msg: 'Recovery link sent',
+    signup_msg: 'Redirecting to sign up...',
+    notif_msg: 'No new notifications',
+    see_all: 'View all coming soon',
+    reminder_water: 'Remember to hydrate!',
+    reminder_med: 'Time to meditate 🧘',
+    reminder_walk: "Let's go for a walk!",
+    mood_saved: 'Mood saved ✓',
+    fav_added: 'Added to favorites ❤️',
+    fav_removed: 'Removed from favorites',
+    content_open: 'Opening content...',
+    load_older: 'Loading older records...',
+    read_entry: 'Opening journal entry...',
+    edit_photo: 'Edit photo coming soon',
+    lang_changed: 'Language changed',
+  },
+  pt: {
+    ob_title: 'Seu bem-estar,\nem um só lugar',
+    ob_subtitle: 'Medite, mova-se, reflita e acompanhe sua saúde com guias personalizados para você.',
+    ob_cta: 'Começar agora →',
+    ob_have_account: 'Já tem conta? ',
+    ob_login: 'Entrar',
+    login_subtitle: 'Digite suas credenciais para continuar\nsua jornada de bem-estar.',
+    login_user: 'Usuário', login_user_ph: 'Seu usuário',
+    login_pass: 'Senha', login_forgot: 'Esqueceu?',
+    login_btn: 'Entrar', login_or: 'OU CONTINUAR COM',
+    login_no_account: 'Não tem conta? ', login_signup: 'Cadastre-se',
+    home_greeting: 'Bem-vinda de volta 👋',
+    home_daily: 'DIÁRIO',
+    stat_steps: 'Passos', stat_movement: 'Movimento', stat_calories: 'Calorias',
+    reminders: 'Lembretes', view_all: 'Ver tudo',
+    rem_hydration: 'Hidratação', rem_water_desc: 'Beba 250ml agora',
+    rem_meditation: 'Meditação', rem_med_desc: '5 min de atenção plena',
+    rem_walk: 'Caminhada', rem_walk_desc: 'Caminhe 10 min',
+    mood_q: 'Como você está se sentindo?',
+    mood_sad: 'Triste', mood_neutral: 'Neutro', mood_good: 'Bem', mood_great: 'Ótimo', mood_radiant: 'Radiante',
+    metric_hr: 'Frequência Cardíaca', metric_sleep: 'Sono', hrs: 'hrs',
+    explore_title: 'Explorar', search_ph: 'Buscar meditações, artigos...',
+    filter_all: 'Tudo', filter_med: 'Meditações', filter_art: 'Artigos', filter_class: 'Aulas',
+    categories: 'Categorias', recommended: 'Recomendados',
+    cat_mind: 'Mente', cat_body: 'Corpo', cat_sleep: 'Sono', cat_nature: 'Natureza', cat_journal: 'Diário',
+    type_med: 'MEDITAÇÃO', type_art: 'ARTIGO', type_class: 'AULA',
+    c1_title: 'Morning Mindset', c1_desc: 'Comece seu dia com clareza e intenção através desta visualização guiada…',
+    c2_title: 'Postura no Trabalho', c2_desc: 'O guia definitivo para manter a saúde da sua coluna enquanto trabalha…',
+    c3_title: 'Desk Yoga Flows', c3_desc: 'Movimentos rápidos que você pode fazer sem sair da cadeira…',
+    c4_title: 'Deep Sleep Journey', c4_desc: 'Relaxe sua mente e prepare-se para um sono profundo e reparador…',
+    wellness_journey: 'JORNADA DE BEM-ESTAR', history_title: 'Histórico',
+    total_sessions: 'Total de Sessões', mindful_hours: 'Horas Conscientes',
+    recent_activities: 'Atividades Recentes',
+    act1_title: 'Morning Zen Meditation', act1_desc: 'Uma sessão focada em respiração e clareza.',
+    act2_title: 'Forest Immersion Walk',
+    act3_title: 'Reflexão de Gratidão', act3_desc: '"Encontrei paz nos pequenos momentos de hoje…"',
+    act4_title: 'Tibetan Sound Bath', completed: 'Concluído',
+    today: 'Hoje', yesterday: 'Ontem',
+    read_entry_btn: 'Ler entrada →',
+    load_older: 'Carregar registros anteriores',
+    health_metrics: 'Métricas de Saúde', daily_goal: 'META DIÁRIA DE PASSOS',
+    medical_info: 'Informação Médica',
+    blood_type: 'Tipo Sanguíneo', allergies: 'Alergias', conditions: 'Condições', none_reported: 'Nenhuma Informada',
+    wellness_journey_sect: 'Jornada de Bem-estar', weekly_goal: 'Meta Semanal: 5 Dias Mindfulness', sessions_done: '4 de 5 sessões concluídas',
+    language_title: 'Idioma / Language', logout: 'Sair',
+    nav_home: 'HOME', nav_history: 'HISTÓRICO', nav_favs: 'FAVORITOS', nav_profile: 'PERFIL', nav_explore: 'EXPLORAR',
+    forgot_msg: 'Link de recuperação enviado',
+    signup_msg: 'Redirecionando para cadastro...',
+    notif_msg: 'Sem novas notificações',
+    see_all: 'Ver tudo em breve',
+    reminder_water: 'Lembre-se de se hidratar!',
+    reminder_med: 'Hora de meditar 🧘',
+    reminder_walk: 'Vamos caminhar!',
+    mood_saved: 'Humor salvo ✓',
+    fav_added: 'Adicionado aos favoritos ❤️',
+    fav_removed: 'Removido dos favoritos',
+    content_open: 'Abrindo conteúdo...',
+    load_older: 'Carregando registros anteriores...',
+    read_entry: 'Abrindo entrada do diário...',
+    edit_photo: 'Editar foto em breve',
+    lang_changed: 'Idioma alterado',
+  },
+  fr: {
+    ob_title: 'Votre bien-être,\nen un seul endroit',
+    ob_subtitle: 'Méditez, bougez, réfléchissez et suivez votre santé avec des guides personnalisés.',
+    ob_cta: 'Commencer →',
+    ob_have_account: 'Déjà un compte? ',
+    ob_login: 'Se connecter',
+    login_subtitle: 'Entrez vos identifiants pour continuer\nvotre parcours de bien-être.',
+    login_user: 'Utilisateur', login_user_ph: 'Votre nom d\'utilisateur',
+    login_pass: 'Mot de passe', login_forgot: 'Oublié?',
+    login_btn: 'Se connecter', login_or: 'OU CONTINUER AVEC',
+    login_no_account: 'Pas de compte? ', login_signup: "S'inscrire",
+    home_greeting: 'Bon retour 👋',
+    home_daily: 'QUOTIDIEN',
+    stat_steps: 'Pas', stat_movement: 'Mouvement', stat_calories: 'Calories',
+    reminders: 'Rappels', view_all: 'Voir tout',
+    rem_hydration: 'Hydratation', rem_water_desc: 'Boire 250ml maintenant',
+    rem_meditation: 'Méditation', rem_med_desc: '5 min de pleine conscience',
+    rem_walk: 'Marche', rem_walk_desc: 'Marcher 10 min',
+    mood_q: 'Comment vous sentez-vous?',
+    mood_sad: 'Triste', mood_neutral: 'Neutre', mood_good: 'Bien', mood_great: 'Super', mood_radiant: 'Radieux',
+    metric_hr: 'Fréquence Cardiaque', metric_sleep: 'Sommeil', hrs: 'hrs',
+    explore_title: 'Explorer', search_ph: 'Rechercher méditations, articles...',
+    filter_all: 'Tout', filter_med: 'Méditations', filter_art: 'Articles', filter_class: 'Cours',
+    categories: 'Catégories', recommended: 'Recommandés',
+    cat_mind: 'Esprit', cat_body: 'Corps', cat_sleep: 'Sommeil', cat_nature: 'Nature', cat_journal: 'Journal',
+    type_med: 'MÉDITATION', type_art: 'ARTICLE', type_class: 'COURS',
+    c1_title: 'Morning Mindset', c1_desc: 'Commencez votre journée avec clarté et intention…',
+    c2_title: 'Posture au Travail', c2_desc: 'Le guide ultime pour maintenir la santé de votre colonne…',
+    c3_title: 'Desk Yoga Flows', c3_desc: 'Mouvements rapides sans quitter votre chaise…',
+    c4_title: 'Deep Sleep Journey', c4_desc: 'Détendez votre esprit et préparez-vous à un sommeil profond…',
+    wellness_journey: 'PARCOURS DE BIEN-ÊTRE', history_title: 'Historique',
+    total_sessions: 'Total Sessions', mindful_hours: 'Heures Pleine Conscience',
+    recent_activities: 'Activités Récentes',
+    act1_title: 'Morning Zen Meditation', act1_desc: 'Une session axée sur la respiration et la clarté.',
+    act2_title: 'Forest Immersion Walk',
+    act3_title: 'Réflexion de Gratitude', act3_desc: '"Trouvé la paix dans les petits moments aujourd\'hui…"',
+    act4_title: 'Tibetan Sound Bath', completed: 'Terminé',
+    today: "Aujourd'hui", yesterday: 'Hier',
+    read_entry_btn: 'Lire l\'entrée →',
+    load_older: 'Charger les anciens enregistrements',
+    health_metrics: 'Métriques de Santé', daily_goal: 'OBJECTIF QUOTIDIEN DE PAS',
+    medical_info: 'Informations Médicales',
+    blood_type: 'Groupe Sanguin', allergies: 'Allergies', conditions: 'Conditions', none_reported: 'Aucune Déclarée',
+    wellness_journey_sect: 'Parcours de Bien-être', weekly_goal: 'Objectif: 5 Jours Mindfulness', sessions_done: '4 des 5 sessions terminées',
+    language_title: 'Idioma / Language', logout: 'Se déconnecter',
+    nav_home: 'ACCUEIL', nav_history: 'HISTORIQUE', nav_favs: 'FAVORIS', nav_profile: 'PROFIL', nav_explore: 'EXPLORER',
+    forgot_msg: 'Lien de récupération envoyé',
+    signup_msg: 'Redirection vers l\'inscription...',
+    notif_msg: 'Pas de nouvelles notifications',
+    see_all: 'Voir tout bientôt',
+    reminder_water: 'N\'oubliez pas de vous hydrater!',
+    reminder_med: 'Heure de méditer 🧘',
+    reminder_walk: 'Allons marcher!',
+    mood_saved: 'Humeur sauvegardée ✓',
+    fav_added: 'Ajouté aux favoris ❤️',
+    fav_removed: 'Retiré des favoris',
+    content_open: 'Ouverture du contenu...',
+    load_older: 'Chargement des anciens enregistrements...',
+    read_entry: 'Ouverture de l\'entrée...',
+    edit_photo: 'Modifier photo bientôt',
+    lang_changed: 'Langue changée',
+  }
+};
+
+let currentLang = 'es';
+
+function i18n(key) {
+  return (translations[currentLang] && translations[currentLang][key]) || (translations['es'][key]) || key;
+}
+
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const t = i18n(key);
+    if (t) el.textContent = t;
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.getAttribute('data-i18n-ph');
+    const t = i18n(key);
+    if (t) el.placeholder = t;
+  });
+}
+
+function setLang(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyTranslations();
+  showToast(i18n('lang_changed') + ' → ' + lang.toUpperCase());
+}
+
+// ============ Navigation ============
+let currentScreen = 'onboarding';
+
+function navigate(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + screen);
+  if (target) {
+    target.classList.add('active');
+    target.querySelector('.scroll-area')?.scrollTo(0,0);
+    currentScreen = screen;
+  }
+}
+
+// ============ Login ============
+function doLogin() {
+  const user = document.getElementById('login-user').value;
+  if (!user.trim()) { showToast('Ingresa tu usuario'); return; }
+  showToast('¡Bienvenida! 🌿');
+  setTimeout(() => navigate('home'), 800);
+}
+
+// ============ Toast ============
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ============ Mood ============
+function selectMood(btn, mood) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  showToast(i18n('mood_saved'));
+}
+
+// ============ Favorites ============
+function toggleFav(event, btn) {
+  event.stopPropagation();
+  const heart = btn.querySelector('.fav-heart');
+  if (heart.textContent === '🤍') {
+    heart.textContent = '❤️';
+    showToast(i18n('fav_added'));
+  } else {
+    heart.textContent = '🤍';
+    showToast(i18n('fav_removed'));
+  }
+}
+
+// ============ Filters ============
+function filterExplore(chip, type) {
+  document.querySelectorAll('#explore-filters .chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  const cards = document.querySelectorAll('#screen-explore .content-card');
+  cards.forEach(card => {
+    const cardType = card.getAttribute('data-type');
+    card.style.display = (type === 'all' || cardType === type) ? 'block' : 'none';
+  });
+}
+
+function filterFavs(chip, type) {
+  chip.closest('.filters-row').querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  const cards = document.querySelectorAll('#favs-list .content-card');
+  cards.forEach(card => {
+    const cardType = card.getAttribute('data-type');
+    card.style.display = (type === 'all' || cardType === type) ? 'block' : 'none';
+  });
+}
+
+function filterContent(val) {
+  const cards = document.querySelectorAll('#screen-explore .content-card');
+  cards.forEach(card => {
+    const title = card.querySelector('.content-title')?.textContent.toLowerCase() || '';
+    const desc = card.querySelector('.content-desc')?.textContent.toLowerCase() || '';
+    card.style.display = (title.includes(val.toLowerCase()) || desc.includes(val.toLowerCase())) ? 'block' : 'none';
+  });
+}
+
+function toggleCategory(card) {
+  document.querySelectorAll('.category-card').forEach(c => c.classList.remove('active'));
+  card.classList.add('active');
+}
+
+// ============ Content Modal ============
+const contentData = {
+  'Morning Mindset': { emoji: '🧠', type: 'Meditación • 10 min', color: 'linear-gradient(135deg,#667eea,#764ba2)', desc: 'Comienza tu día con claridad e intención a través de esta visualización guiada. Esta práctica de 10 minutos te ayudará a establecer tu energía y enfoque para el día.', action: '▶ Iniciar sesión' },
+  'Posture at Work': { emoji: '💻', type: 'Artículo • 5 min lectura', color: 'linear-gradient(135deg,#f093fb,#f5576c)', desc: 'La guía definitiva para mantener la salud de tu columna mientras trabajas en un escritorio. Aprende sobre ergonomía, ejercicios y hábitos que harán la diferencia.', action: '📖 Leer artículo' },
+  'Desk Yoga': { emoji: '🧘‍♀️', type: 'Clase • 15 min', color: 'linear-gradient(135deg,#4facfe,#00f2fe)', desc: 'Movimientos rápidos que puedes hacer sin salir de tu silla para liberar la tensión. Perfectos para un descanso activo durante tu jornada laboral.', action: '▶ Comenzar clase' },
+  'Deep Sleep': { emoji: '🌙', type: 'Meditación • 20 min', color: 'linear-gradient(135deg,#0f2027,#203a43,#2c5364)', desc: 'Relaja tu mente y prepárate para un sueño profundo y reparador con esta meditación guiada nocturna diseñada para calmar el sistema nervioso.', action: '▶ Iniciar sesión' },
+};
+
+function openContent(name) {
+  const d = contentData[name] || { emoji:'✨', type:'Contenido', color:'var(--orange)', desc:'Contenido próximamente.', action:'Abrir' };
+  document.getElementById('modal-content-inner').innerHTML = `
+    <div style="width:100%;height:160px;border-radius:20px;background:${d.color};display:flex;align-items:center;justify-content:center;font-size:56px;margin-bottom:16px;">${d.emoji}</div>
+    <div style="font-size:12px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--mid);margin-bottom:6px;">${d.type}</div>
+    <div style="font-family:var(--font-display);font-size:22px;color:var(--dark);margin-bottom:12px;">${name}</div>
+    <div style="font-size:14px;color:var(--mid);line-height:1.6;margin-bottom:24px;">${d.desc}</div>
+    <button class="btn-primary" onclick="showToast('${i18n('content_open')}');closeModal('content')">${d.action}</button>
+  `;
+  document.getElementById('modal-content').classList.add('open');
+}
+
+// ============ Medical Modal ============
+function showMedModal(type) {
+  const data = {
+    blood: { title: i18n('blood_type'), body: '<div style="font-size:48px;text-align:center;margin:16px 0;">🩸</div><div style="text-align:center;font-family:var(--font-display);font-size:28px;color:var(--dark);">O Positivo</div><div style="text-align:center;color:var(--mid);margin-top:8px;">Tipo O+</div>' },
+    allergies: { title: i18n('allergies'), body: '<div style="font-size:48px;text-align:center;margin:16px 0;">⚠️</div><div style="background:var(--orange-bg);border-radius:14px;padding:12px 16px;margin-bottom:10px;font-weight:600;color:var(--orange);">💊 Penicilina</div><div style="background:var(--orange-bg);border-radius:14px;padding:12px 16px;font-weight:600;color:var(--orange);">🥜 Maní</div>' },
+    conditions: { title: i18n('conditions'), body: '<div style="font-size:48px;text-align:center;margin:16px 0;">✅</div><div style="text-align:center;font-family:var(--font-display);font-size:22px;color:var(--sage);">'+i18n('none_reported')+'</div><div style="text-align:center;color:var(--mid);margin-top:8px;font-size:14px;">¡Excelente salud!</div>' },
+  };
+  const d = data[type];
+  document.getElementById('modal-med-inner').innerHTML = `
+    <div style="font-family:var(--font-display);font-size:22px;color:var(--dark);margin-bottom:16px;">${d.title}</div>
+    ${d.body}
+    <button class="btn-primary" style="margin-top:24px;" onclick="showToast('Guardado ✓');closeModal('med')">Editar información</button>
+  `;
+  document.getElementById('modal-med').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById('modal-' + id).classList.remove('open');
+}
+
+// ============ Init ============
+applyTranslations();
+</script>
+</body>
+</html>
